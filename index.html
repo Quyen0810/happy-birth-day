@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng Sinh Nhật ✨</title>
+    <meta name="description" content="Trang chúc mừng sinh nhật đầy sao rơi, nhạc nền và lời chúc đến Dương." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html, body { height: 100%; }
+        body { margin: 0; overflow: hidden; background: radial-gradient(1200px 600px at 50% -10%, #1f2937, #0b1020); }
+        /* Starfall */
+        #starCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+        /* Floating glow dots */
+        .glow { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+        .glow span { position: absolute; width: 2px; height: 2px; background: rgba(255,255,255,.7); border-radius: 50%; box-shadow: 0 0 6px rgba(255,255,255,.8); animation: drift 18s linear infinite; }
+        @keyframes drift { 0% { transform: translateY(110vh) translateX(0); opacity:.0 } 10%,85% { opacity: 1 } 100% { transform: translateY(-10vh) translateX(40px); opacity: 0 } }
+        /* Confetti for popup */
+        .confetti { position: absolute; top: 0; left: 0; right:0; height: 0; overflow: visible; pointer-events: none; }
+    </style>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+</head>
+<body class="text-white">
+    <canvas id="starCanvas"></canvas>
+    <div class="glow" aria-hidden="true">
+        <span style="left:8%; animation-delay:0s"></span>
+        <span style="left:22%; animation-delay:3s"></span>
+        <span style="left:37%; animation-delay:6s"></span>
+        <span style="left:52%; animation-delay:9s"></span>
+        <span style="left:66%; animation-delay:12s"></span>
+        <span style="left:78%; animation-delay:15s"></span>
+        <span style="left:91%; animation-delay:18s"></span>
+            </div>
+
+    <main class="relative min-h-screen flex items-center justify-center p-6">
+        <div class="text-center max-w-2xl">
+            <div class="text-6xl md:text-7xl mb-4">🎂✨</div>
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 bg-clip-text text-transparent bg-gradient-to-r from-pink-400 to-yellow-300">Chúc Mừng Sinh Nhật!</h1>
+            <p class="text-lg md:text-xl text-white/80 mb-6">Chúc bạn một ngày tràn ngập niềm vui, tiếng cười và vô số khoảnh khắc lấp lánh.</p>
+            <p id="wishLine" class="text-base md:text-lg text-pink-200 mb-8"></p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="openWish" class="px-6 py-3 rounded-full bg-pink-600 hover:bg-pink-700 transition font-semibold">Mở Lời Chúc 💌</button>
+            </div>
+            </div>
+    </main>
+
+    <!-- Popup Modal -->
+    <div id="wishModal" class="fixed inset-0 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60" data-close></div>
+        <div class="relative z-10 w-full max-w-lg rounded-2xl bg-white text-gray-800 p-6 shadow-2xl">
+            <div class="confetti" id="confetti"></div>
+            <div class="text-5xl mb-3 text-center">🎉</div>
+            <h2 class="text-2xl font-bold text-center mb-2">Chúc Mừng Sinh Nhật, Dương!</h2>
+            <p id="modalMessage" class="text-center text-gray-600 mb-6">Chúc mừng sinh nhật Dương! 🎉 Chúc bạn một ngày sinh nhật thật rực rỡ, tràn ngập niềm vui và những khoảnh khắc đáng nhớ. Mong bạn luôn xinh đẹp, rạng rỡ như ánh nắng và đạt được mọi điều ước trong tuổi mới này! 💖</p>
+            <div class="flex items-center justify-center gap-3">
+                <button class="px-5 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-700" data-close>Cảm ơn 💖</button>
+                <button class="px-5 py-2 rounded-full bg-gray-200 hover:bg-gray-300" data-close>Đóng</button>
+                    </div>
+                </div>
+            </div>
+
+    <!-- QRCode library -->
+
+    <script>
+    // Starfall animation
+    (function(){
+        const canvas = document.getElementById('starCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height, deviceRatio;
+        function resize(){
+            deviceRatio = Math.min(window.devicePixelRatio || 1, 2);
+            width = canvas.width = Math.floor(innerWidth * deviceRatio);
+            height = canvas.height = Math.floor(innerHeight * deviceRatio);
+            canvas.style.width = innerWidth + 'px';
+            canvas.style.height = innerHeight + 'px';
+        }
+        window.addEventListener('resize', resize); resize();
+
+        const stars = [];
+        const STAR_COUNT = 140;
+        function spawn(){
+            return {
+                x: Math.random() * width,
+                y: -Math.random() * height,
+                len: 80 + Math.random() * 140,
+                speed: 2 + Math.random() * 3,
+                thickness: 1 + Math.random() * 1.5,
+                hue: 200 + Math.random() * 60,
+            };
+        }
+        for (let i=0;i<STAR_COUNT;i++) stars.push(spawn());
+
+        function draw(){
+            ctx.clearRect(0,0,width,height);
+            ctx.globalCompositeOperation = 'lighter';
+            for (let s of stars){
+                const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.len, s.y + s.len);
+                grad.addColorStop(0, `hsla(${s.hue}, 100%, 80%, .9)`);
+                grad.addColorStop(1, 'hsla(0,0%,100%,0)');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = s.thickness;
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y);
+                ctx.lineTo(s.x - s.len, s.y + s.len);
+                ctx.stroke();
+                s.x += -s.speed * 0.8;
+                s.y += s.speed;
+                if (s.y - s.len > height || s.x + s.len < 0) {
+                    Object.assign(s, spawn(), { y: -20 });
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    })();
+
+    // Modal logic + confetti
+    (function(){
+        const modal = document.getElementById('wishModal');
+        const openBtn = document.getElementById('openWish');
+        const confettiHost = document.getElementById('confetti');
+        const modalMsg = document.getElementById('modalMessage');
+        const wishes = [
+            'Chúc Dương luôn rạng rỡ như những vì sao đêm nay! ✨',
+            'Mong Dương luôn hạnh phúc, an yên và được yêu thương mỗi ngày. 💖',
+            'Tuổi mới của Dương sẽ đầy cơ hội và những điều kỳ diệu! 🌈',
+            'Chúc Dương mạnh khỏe, bình an và gặt hái mọi ước mơ. 🌟',
+            'Nụ cười của Dương là mặt trời của ngày hôm nay! ☀️',
+            'Chúc Dương luôn tự tin và tỏa sáng theo cách riêng của mình. 💫'
+        ];
+        // Wish line rotation
+        (function rotateLine(){
+            const line = document.getElementById('wishLine');
+            if (!line) return;
+            let i = 0;
+            function tick(){ line.textContent = wishes[i % wishes.length]; i++; }
+            tick();
+            setInterval(tick, 3500);
+        })();
+        function makeConfetti(){
+            confettiHost.innerHTML='';
+            const pieces = 80;
+            for (let i=0;i<pieces;i++){
+                const el = document.createElement('span');
+                const size = 6 + Math.random()*8;
+                const left = Math.random()*100;
+                const hue = Math.floor(Math.random()*360);
+                el.style.cssText = `position:absolute; left:${left}%; top:-10px; width:${size}px; height:${size}px; background:hsl(${hue} 90% 60%); transform:rotate(${Math.random()*360}deg);`;
+                el.animate([
+                    { transform: `translateY(0) rotate(0deg)` , opacity:1 },
+                    { transform: `translateY(110vh) rotate(${360+Math.random()*360}deg)` , opacity:0.9 }
+                ], { duration: 1800 + Math.random()*1200, easing: 'cubic-bezier(.2,.7,.2,1)', delay: Math.random()*300, fill: 'forwards' });
+                confettiHost.appendChild(el);
+            }
+        }
+        function open(){
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // Do not overwrite #modalMessage; show exactly what's already inside it
+            makeConfetti();
+        }
+        function close(){ modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        openBtn.addEventListener('click', open);
+        modal.addEventListener('click', (e)=>{ if(e.target.hasAttribute('data-close')) close(); });
+        modal.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
+    })();
+
+    // Simple bg music
+    (function(){
+        const btn = document.getElementById('playMusic');
+        const audio = new Audio('https://cdn.pixabay.com/download/audio/2021/11/09/audio_4b2bd5e2e4.mp3?filename=happy-birthday-121195.mp3');
+        audio.preload = 'none';
+        let playing = false;
+        if (!btn) return;
+        btn.addEventListener('click', async ()=>{
+            try {
+                if (!playing){ await audio.play(); playing = true; btn.textContent = 'Tạm Dừng ⏸️'; }
+                else { audio.pause(); playing = false; btn.textContent = 'Phát Nhạc 🎵'; }
+            } catch(e) { btn.textContent = 'Không phát được (nhấn lại)'; }
+        });
+    })();
+
+    // Generate QR code to current URL
+    
+    </script>
+</body>
+</html>
+

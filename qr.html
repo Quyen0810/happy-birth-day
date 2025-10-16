@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tạo QR cho Trang Sinh Nhật</title>
+    <meta name="description" content="Tạo mã QR dẫn tới trang chúc mừng sinh nhật (index.html)." />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <style>
+        body { background: #0b1020; }
+    </style>
+</head>
+<body class="min-h-screen text-white flex items-center justify-center p-6">
+    <main class="w-full max-w-xl">
+        <div class="text-center mb-6">
+            <div class="text-5xl mb-2">🔗</div>
+            <h1 class="text-2xl md:text-3xl font-bold">Mã QR cho Trang Sinh Nhật</h1>
+            <p class="text-white/70 mt-2">Quét để mở <span class="font-semibold">index.html</span></p>
+        </div>
+
+        <div class="bg-white/10 rounded-2xl p-5 md:p-6">
+            <div class="grid gap-4">
+                <div>
+                    <label class="block text-sm text-white/80 mb-1">Đường dẫn</label>
+                    <input id="targetUrl" class="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="copyBtn" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700">Sao chép URL</button>
+                    <button id="regenBtn" class="px-4 py-2 rounded-lg bg-pink-600 hover:bg-pink-700">Tạo lại QR</button>
+                    <button id="downloadBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700">Tải PNG</button>
+                    <a href="index.html" class="px-4 py-2 rounded-lg bg-white/10 border border-white/20 hover:bg-white/20">Về trang Sinh Nhật</a>
+                </div>
+                <div class="mt-4 grid place-items-center">
+                    <div id="qrcode" class="bg-white p-3 rounded-xl"></div>
+                </div>
+                <p class="text-xs text-white/60 mt-2 text-center">Gợi ý: Hãy chạy bằng máy chủ cục bộ hoặc host để có kết quả tốt.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        (function(){
+            const input = document.getElementById('targetUrl');
+            const container = document.getElementById('qrcode');
+            const backUrl = new URL('index.html', location.href).href;
+            input.value = backUrl;
+
+            let qr;
+            function render(){
+                container.innerHTML = '';
+                qr = new QRCode(container, { text: input.value.trim() || backUrl, width: 220, height: 220, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+            }
+            render();
+
+            document.getElementById('regenBtn').addEventListener('click', render);
+            document.getElementById('copyBtn').addEventListener('click', async ()=>{
+                try { await navigator.clipboard.writeText(input.value.trim()); } catch(e) {}
+            });
+            document.getElementById('downloadBtn').addEventListener('click', ()=>{
+                const img = container.querySelector('img');
+                const canvas = container.querySelector('canvas');
+                let dataUrl = '';
+                if (canvas) { dataUrl = canvas.toDataURL('image/png'); }
+                else if (img) { dataUrl = img.src; }
+                if (!dataUrl) return;
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'birthday-qr.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            });
+        })();
+    </script>
+</body>
+</html>
+
